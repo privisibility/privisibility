@@ -1,5 +1,5 @@
-import { type IconNode, Pencil, Plus, ShieldEllipsis, Trash2 } from 'lucide';
-import { createElement, useEffect, useState } from 'react';
+import { Download, type IconNode, Pencil, Plus, ShieldEllipsis, Trash2, Upload } from 'lucide';
+import { createElement, useEffect, useRef, useState } from 'react';
 
 import { enabledStorage, rulesStorage } from '../../utils/storage';
 import type { MaskingRule } from '../../utils/types';
@@ -28,6 +28,26 @@ function validateForm(form: RuleFormData): string {
     }
   }
   return '';
+}
+
+// ─── Import/export helpers ────────────────────────────────────────
+
+function isValidRuleSet(data: unknown): data is MaskingRule[] {
+  if (!Array.isArray(data)) {
+    return false;
+  }
+
+  return data.every(
+    (item) =>
+      item !== null &&
+      typeof item === 'object' &&
+      typeof item.id === 'string' &&
+      typeof item.label === 'string' &&
+      typeof item.pattern === 'string' &&
+      typeof item.replacement === 'string' &&
+      (item.type === 'regex' || item.type === 'literal') &&
+      typeof item.enabled === 'boolean',
+  );
 }
 
 // ─── Icon wrapper ─────────────────────────────────────────────────
@@ -256,6 +276,8 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [showAdd, setShowAdd] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [ioStatus, setIoStatus] = useState<{ ok: boolean; msg: string } | null>(null);
+  const importRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     Promise.all([enabledStorage.getValue(), rulesStorage.getValue()]).then(
@@ -298,6 +320,60 @@ export default function App() {
   const handleAddRule = (data: RuleFormData) => {
     persistRules([...rules, { id: nanoid(), ...data, enabled: true }]);
     setShowAdd(false);
+  };
+
+  // Auto-dismiss io status after 2.5 s
+  useEffect(() => {
+    if (!ioStatus) {
+      return;
+    }
+
+    const t = setTimeout(() => setIoStatus(null), 2500);
+
+    return () => clearTimeout(t);
+  }, [ioStatus]);
+
+  const handleExport = () => {
+    const blob = new Blob([JSON.stringify(rules)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+
+    a.href = url;
+    a.download = 'privisibility-rules.json';
+    a.click();
+
+    URL.revokeObjectURL(url);
+  };
+
+  const handleImport = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+
+    if (!file) {
+      return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = (ev) => {
+      try {
+        const data: unknown = JSON.parse(ev.target?.result as string);
+
+        if (!isValidRuleSet(data)) {
+          setIoStatus({ ok: false, msg: 'Invalid rule format' });
+
+          return;
+        }
+
+        persistRules(data);
+        setIoStatus({ ok: true, msg: `Imported ${data.length} rule${data.length !== 1 ? 's' : ''}` });
+      } catch {
+        setIoStatus({ ok: false, msg: 'Could not parse JSON' });
+      }
+
+      e.target.value = '';
+    };
+
+    reader.readAsText(file);
   };
 
   const activeCount = rules.filter((r) => r.enabled).length;
@@ -401,7 +477,30 @@ export default function App() {
         </div>
       </div>
 
-      <footer className="footer">Changes apply to newly loaded pages</footer>
+      <footer className="footer">
+        <div className="footer-io">
+          <button type="button" className="footer-btn" onClick={handleExport} title="Export rules as JSON">
+            <Icon icon={Download} size={12} strokeWidth={2.25} /> Export
+          </button>
+          <button type="button" className="footer-btn" onClick={() => importRef.current?.click()} title="Import rules from JSON">
+            <Icon icon={Upload} size={12} strokeWidth={2.25} /> Import
+          </button>
+          <input
+            ref={importRef}
+            type="file"
+            accept=".json,application/json"
+            style={{ display: 'none' }}
+            onChange={handleImport}
+          />
+        </div>
+        {ioStatus ? (
+          <span className={`footer-status ${ioStatus.ok ? 'footer-status--ok' : 'footer-status--err'}`}>
+            {ioStatus.msg}
+          </span>
+        ) : (
+          <span className="footer-note">Changes apply to newly loaded pages</span>
+        )}
+      </footer>
     </div>
   );
 }

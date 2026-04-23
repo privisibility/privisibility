@@ -1,13 +1,17 @@
-import { Download, type IconNode, Pencil, Plus, ShieldEllipsis, Trash2, Upload } from 'lucide';
+import { Download, type IconNode, Pencil, Plus, Trash2, Upload } from 'lucide';
 import { createElement, useEffect, useRef, useState } from 'react';
+
+import logoUrl from '@/assets/logo.svg?url';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { cn } from '@/lib/utils';
 
 import { enabledStorage, rulesStorage } from '../../utils/storage';
 import type { MaskingRule } from '../../utils/types';
-import './App.css';
-
-// ─── Helpers ──────────────────────────────────────────────────────
 
 function nanoid() {
+  // biome-ignore lint/style/noMagicNumbers: random id from number of milliseconds to base36 string + random fraction to base36 string
   return Date.now().toString(36) + Math.random().toString(36).slice(2);
 }
 
@@ -18,8 +22,14 @@ function emptyForm(): RuleFormData {
 }
 
 function validateForm(form: RuleFormData): string {
-  if (!form.pattern.trim()) return 'Pattern is required';
-  if (!form.replacement.trim()) return 'Replacement text is required';
+  if (!form.pattern.trim()) {
+    return 'Pattern is required';
+  }
+
+  if (!form.replacement.trim()) {
+    return 'Replacement text is required';
+  }
+
   if (form.type === 'regex') {
     try {
       new RegExp(form.pattern);
@@ -27,10 +37,9 @@ function validateForm(form: RuleFormData): string {
       return 'Invalid regular expression';
     }
   }
+
   return '';
 }
-
-// ─── Import/export helpers ────────────────────────────────────────
 
 function isValidRuleSet(data: unknown): data is MaskingRule[] {
   if (!Array.isArray(data)) {
@@ -46,17 +55,15 @@ function isValidRuleSet(data: unknown): data is MaskingRule[] {
       typeof item.pattern === 'string' &&
       typeof item.replacement === 'string' &&
       (item.type === 'regex' || item.type === 'literal') &&
-      typeof item.enabled === 'boolean',
+      typeof item.enabled === 'boolean'
   );
 }
-
-// ─── Icon wrapper ─────────────────────────────────────────────────
 
 function Icon({
   icon,
   size = 24,
   strokeWidth = 2,
-  className,
+  className
 }: {
   icon: IconNode;
   size?: number;
@@ -65,15 +72,15 @@ function Icon({
 }) {
   return (
     <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
+      className={className}
       fill="none"
+      height={size}
       stroke="currentColor"
-      strokeWidth={strokeWidth}
       strokeLinecap="round"
       strokeLinejoin="round"
-      className={className}
+      strokeWidth={strokeWidth}
+      viewBox="0 0 24 24"
+      width={size}
     >
       <title>svg</title>
       {icon.map(([tag, attrs], i) => createElement(tag, { key: i, ...attrs }))}
@@ -81,42 +88,42 @@ function Icon({
   );
 }
 
-// ─── TypeToggle ───────────────────────────────────────────────────
-
-function TypeToggle({
-  value,
-  onChange,
-}: {
-  value: 'regex' | 'literal';
-  onChange: (v: 'regex' | 'literal') => void;
-}) {
+function TypeToggle({ value, onChange }: { value: 'regex' | 'literal'; onChange: (v: 'regex' | 'literal') => void }) {
   return (
-    <div className="type-toggle">
-      <button
-        type="button"
-        className={`type-btn ${value === 'regex' ? 'type-btn--active' : ''}`}
+    <div className="inline-flex overflow-hidden rounded-[5px] border border-slate-200">
+      <Button
+        className={cn(
+          'h-7 rounded-none border-0 border-slate-200 border-r px-3.5 py-1 font-[inherit] font-semibold text-[11.5px] transition-colors duration-150 focus-visible:ring-0',
+          value === 'regex'
+            ? 'bg-indigo-500 text-white hover:bg-indigo-500 hover:text-white'
+            : 'bg-white text-slate-500 hover:bg-slate-50 hover:text-slate-500'
+        )}
         onClick={() => onChange('regex')}
+        type="button"
       >
         Regex
-      </button>
-      <button
-        type="button"
-        className={`type-btn ${value === 'literal' ? 'type-btn--active' : ''}`}
+      </Button>
+      <Button
+        className={cn(
+          'h-7 rounded-none border-0 px-3.5 py-1 font-[inherit] font-semibold text-[11.5px] transition-colors duration-150 focus-visible:ring-0',
+          value === 'literal'
+            ? 'bg-indigo-500 text-white hover:bg-indigo-500 hover:text-white'
+            : 'bg-white text-slate-500 hover:bg-slate-50 hover:text-slate-500'
+        )}
         onClick={() => onChange('literal')}
+        type="button"
       >
         Literal
-      </button>
+      </Button>
     </div>
   );
 }
-
-// ─── RuleForm (shared by Add + Edit) ─────────────────────────────
 
 function RuleForm({
   initial,
   onSave,
   onCancel,
-  submitLabel,
+  submitLabel
 }: {
   initial: RuleFormData;
   onSave: (data: RuleFormData) => void;
@@ -130,71 +137,88 @@ function RuleForm({
 
   const handleSave = () => {
     const err = validateForm(form);
+
     if (err) {
       setError(err);
       return;
     }
+
     onSave({ ...form, label: form.label.trim() || form.pattern.trim() });
   };
 
   return (
-    <div className="rule-form">
-      <div className="form-row">
-        <label htmlFor="rule" className="form-label">
-          Label <span className="optional">(optional)</span>
-        </label>
-        <input
-          className="form-input"
+    <div>
+      <div className="mb-[9px] flex flex-col gap-1">
+        <Label className="font-bold text-[10.5px] text-slate-500 uppercase tracking-[0.07em]" htmlFor="rule">
+          Label <span className="font-normal text-[10px] normal-case tracking-normal">(optional)</span>
+        </Label>
+        <Input
+          className="h-auto rounded-[5px] border-slate-200 bg-white px-2 py-1.5 font-[inherit] text-[12.5px] text-slate-900 outline-none transition-colors duration-150 focus:border-indigo-500 focus-visible:border-indigo-500 focus-visible:ring-0"
           id="rule"
-          value={form.label}
           onChange={(e) => patch({ label: e.target.value })}
           placeholder="e.g. Work Email"
+          value={form.label}
         />
       </div>
 
-      <div className="form-row">
-        <label htmlFor="pattern-type" className="form-label">Pattern type</label>
-        <TypeToggle value={form.type} onChange={(type) => patch({ type })} />
+      <div className="mb-[9px] flex flex-col gap-1">
+        <Label className="font-bold text-[10.5px] text-slate-500 uppercase tracking-[0.07em]" htmlFor="pattern-type">
+          Pattern type
+        </Label>
+        <TypeToggle onChange={(type) => patch({ type })} value={form.type} />
       </div>
 
-      <div className="form-row">
-        <label htmlFor="pattern" className="form-label">Pattern</label>
-        <input
-          className="form-input form-input--mono"
-          value={form.pattern}
+      <div className="mb-[9px] flex flex-col gap-1">
+        <Label className="font-bold text-[10.5px] text-slate-500 uppercase tracking-[0.07em]" htmlFor="pattern">
+          Pattern
+        </Label>
+        <Input
+          className="h-auto rounded-[5px] border-slate-200 bg-white px-2 py-1.5 font-mono text-[11.5px] text-slate-900 outline-none transition-colors duration-150 focus:border-indigo-500 focus-visible:border-indigo-500 focus-visible:ring-0"
+          id="pattern"
           onChange={(e) => patch({ pattern: e.target.value })}
-          placeholder={
-            form.type === 'regex' ? '[a-z]+@[a-z]+\\.com' : 'john@example.com'
-          }
+          placeholder={form.type === 'regex' ? '[a-z]+@[a-z]+\\.com' : 'john@example.com'}
+          value={form.pattern}
         />
       </div>
 
-      <div className="form-row">
-        <label htmlFor="replacement" className="form-label">Replace with</label>
-        <input
-          className="form-input"
+      <div className="mb-[9px] flex flex-col gap-1">
+        <Label className="font-bold text-[10.5px] text-slate-500 uppercase tracking-[0.07em]" htmlFor="replacement">
+          Replace with
+        </Label>
+        <Input
+          className="h-auto rounded-[5px] border-slate-200 bg-white px-2 py-1.5 font-[inherit] text-[12.5px] text-slate-900 outline-none transition-colors duration-150 focus:border-indigo-500 focus-visible:border-indigo-500 focus-visible:ring-0"
           id="replacement"
-          value={form.replacement}
           onChange={(e) => patch({ replacement: e.target.value })}
           placeholder="[EMAIL ADDRESS]"
+          value={form.replacement}
         />
       </div>
 
-      {error && <p className="form-error">{error}</p>}
+      {error && (
+        <p className="mt-0 mb-2 rounded-lg border-red-500 border-l-[3px] bg-red-50 px-2 py-[5px] text-[11.5px] text-red-500">
+          {error}
+        </p>
+      )}
 
-      <div className="form-actions">
-        <button type="reset" className="btn btn--secondary btn--sm" onClick={onCancel}>
+      <div className="mt-1 flex justify-end gap-[7px]">
+        <Button
+          className="h-[30px] rounded-[6px] border-0 bg-slate-100 px-3 font-[inherit] font-semibold text-[12.5px] text-slate-600 transition-colors duration-150 hover:bg-slate-200 hover:text-slate-600 focus-visible:ring-0"
+          onClick={onCancel}
+          type="reset"
+        >
           Cancel
-        </button>
-        <button type="submit" className="btn btn--primary btn--sm" onClick={handleSave}>
+        </Button>
+        <Button
+          className="h-[30px] rounded-[6px] border-0 bg-indigo-500 px-3 font-[inherit] font-semibold text-[12.5px] text-white transition-colors duration-150 hover:bg-indigo-600 hover:text-white focus-visible:ring-0"
+          onClick={handleSave}
+          type="submit"
+        >
           {submitLabel}
-        </button>
+        </Button>
       </div>
     </div>
   );
 }
-
-// ─── RuleCard ─────────────────────────────────────────────────────
 
 function RuleCard({
   rule,
@@ -203,7 +227,7 @@ function RuleCard({
   onDelete,
   onEdit,
   onSave,
-  onCancelEdit,
+  onCancelEdit
 }: {
   rule: MaskingRule;
   isEditing: boolean;
@@ -215,17 +239,17 @@ function RuleCard({
 }) {
   if (isEditing) {
     return (
-      <li className="rule-card rule-card--editing">
-        <p className="edit-title">Edit Rule</p>
+      <li className="rounded-[7px] border border-indigo-500 bg-white p-3">
+        <p className="mt-0 mb-2.5 font-semibold text-[12px] text-slate-900">Edit Rule</p>
         <RuleForm
           initial={{
             label: rule.label,
             pattern: rule.pattern,
             type: rule.type,
-            replacement: rule.replacement,
+            replacement: rule.replacement
           }}
-          onSave={onSave}
           onCancel={onCancelEdit}
+          onSave={onSave}
           submitLabel="Save Changes"
         />
       </li>
@@ -233,44 +257,79 @@ function RuleCard({
   }
 
   return (
-    <li className={`rule-card ${!rule.enabled ? 'rule-card--disabled' : ''}`}>
-      <div className="rule-card-header">
-        <button
-          type="button"
-          className={`toggle toggle--sm ${rule.enabled ? 'toggle--on' : 'toggle--off'}`}
+    <li
+      className={cn(
+        'rounded-[7px] border border-slate-200 bg-white px-2.5 py-[9px] transition-colors duration-150 hover:border-indigo-300',
+        !rule.enabled && 'opacity-55'
+      )}
+    >
+      <div className="flex items-center gap-[7px]">
+        <Button
+          className={cn(
+            'relative h-[17px] w-[30px] shrink-0 rounded-full border-0 p-0 transition-colors duration-200 focus-visible:ring-0',
+            rule.enabled ? 'bg-indigo-500 hover:bg-indigo-500' : 'bg-slate-300 hover:bg-slate-300'
+          )}
           onClick={onToggle}
           title={rule.enabled ? 'Disable this rule' : 'Enable this rule'}
+          type="button"
         >
-          <span className="toggle-thumb" />
-        </button>
-        <div className="rule-meta">
-          <span className="rule-label">{rule.label}</span>
-          <span className={`badge badge--${rule.type}`}>{rule.type}</span>
+          <span
+            className={cn(
+              'absolute top-0.5 left-0.5 h-[13px] w-[13px] rounded-full bg-white shadow-sm transition-transform duration-200',
+              rule.enabled ? 'translate-x-[13px]' : ''
+            )}
+          />
+        </Button>
+        <div className="flex min-w-0 flex-1 items-center gap-[5px]">
+          <span className="overflow-hidden text-ellipsis whitespace-nowrap font-semibold text-[12.5px] text-slate-900">
+            {rule.label}
+          </span>
+          <span
+            className={cn(
+              'shrink-0 rounded-lg px-[5px] py-px font-bold text-[9.5px] uppercase tracking-[0.05em]',
+              rule.type === 'regex' ? 'bg-violet-100 text-violet-800' : 'bg-slate-100 text-slate-600'
+            )}
+          >
+            {rule.type}
+          </span>
         </div>
-        <div className="rule-btns">
-          <button type="button" className="icon-btn" onClick={onEdit} title="Edit rule">
+        <div className="flex shrink-0 gap-0.5">
+          <Button
+            className="size-6 rounded-[5px] border-0 bg-transparent p-0 text-slate-400 transition-colors duration-150 hover:bg-slate-100 hover:text-slate-600 focus-visible:ring-0"
+            onClick={onEdit}
+            title="Edit rule"
+            type="button"
+          >
             <Icon icon={Pencil} size={13} />
-          </button>
-          <button type="button" className="icon-btn icon-btn--danger" onClick={onDelete} title="Delete rule">
+          </Button>
+          <Button
+            className="size-6 rounded-[5px] border-0 bg-transparent p-0 text-slate-400 transition-colors duration-150 hover:bg-red-50 hover:text-red-500 focus-visible:ring-0"
+            onClick={onDelete}
+            title="Delete rule"
+            type="button"
+          >
             <Icon icon={Trash2} size={13} />
-          </button>
+          </Button>
         </div>
       </div>
 
-      <div className="rule-preview">
-        <code className="rule-pattern" title={rule.pattern}>
+      <div className="mt-1.5 flex items-center gap-[5px] border-slate-100 border-t pt-1.5">
+        <code
+          className="min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap rounded-[3px] bg-slate-50 px-[5px] py-0.5 font-mono text-[10.5px] text-slate-700"
+          title={rule.pattern}
+        >
           {rule.pattern}
         </code>
-        <span className="rule-arrow">→</span>
-        <code className="rule-replacement">{rule.replacement}</code>
+        <span className="shrink-0 text-[11px] text-slate-400">→</span>
+        <code className="min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap rounded-[3px] bg-slate-50 px-[5px] py-0.5 font-mono text-[10.5px] text-slate-700">
+          {rule.replacement}
+        </code>
       </div>
     </li>
   );
 }
 
-// ─── App ──────────────────────────────────────────────────────────
-
-export default function App() {
+export function App() {
   const [enabled, setEnabled] = useState(true);
   const [rules, setRules] = useState<MaskingRule[]>([]);
   const [loading, setLoading] = useState(true);
@@ -280,15 +339,15 @@ export default function App() {
   const importRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    Promise.all([enabledStorage.getValue(), rulesStorage.getValue()]).then(
-      ([isEnabled, savedRules]) => {
-        setEnabled(isEnabled);
-        setRules(savedRules);
-        setLoading(false);
-      },
-    );
+    Promise.all([enabledStorage.getValue(), rulesStorage.getValue()]).then(([isEnabled, savedRules]) => {
+      setEnabled(isEnabled);
+      setRules(savedRules);
+      setLoading(false);
+    });
+
     const u1 = enabledStorage.watch(setEnabled);
     const u2 = rulesStorage.watch(setRules);
+
     return () => {
       u1();
       u2();
@@ -308,9 +367,7 @@ export default function App() {
 
   const handleToggleRule = (id: string) =>
     persistRules(rules.map((r) => (r.id === id ? { ...r, enabled: !r.enabled } : r)));
-
-  const handleDeleteRule = (id: string) =>
-    persistRules(rules.filter((r) => r.id !== id));
+  const handleDeleteRule = (id: string) => persistRules(rules.filter((r) => r.id !== id));
 
   const handleEditRule = (id: string, data: RuleFormData) => {
     persistRules(rules.map((r) => (r.id === id ? { ...r, ...data } : r)));
@@ -322,13 +379,14 @@ export default function App() {
     setShowAdd(false);
   };
 
-  // Auto-dismiss io status after 2.5 s
+  // auto-dismiss io status after 2.5 s
   useEffect(() => {
     if (!ioStatus) {
       return;
     }
 
-    const t = setTimeout(() => setIoStatus(null), 2500);
+    // biome-ignore lint/style/noMagicNumbers: timeout duration for IO status messages
+    const t = setTimeout(() => setIoStatus(null), 2500); // 2.5 seconds
 
     return () => clearTimeout(t);
   }, [ioStatus]);
@@ -380,35 +438,47 @@ export default function App() {
 
   if (loading) {
     return (
-      <div className="app">
-        <div className="loading">Loading…</div>
+      <div className="flex min-h-[200px] flex-col bg-slate-50">
+        <div className="flex items-center justify-center px-5 py-12 text-[13px] text-slate-500">Loading…</div>
       </div>
     );
   }
 
   return (
-    <div className="app">
+    <div className="flex min-h-[200px] flex-col bg-slate-50">
       {/* Header */}
-      <header className="header">
-        <div className="header-brand">
-          <span className="brand-icon">
-            <Icon icon={ShieldEllipsis} size={18} strokeWidth={1.75} />
-          </span>
-          <span className="brand-name">Privisibility</span>
+      <header className="flex items-center justify-between border-slate-200 border-b bg-white px-3.5 py-[11px]">
+        <div className="flex items-center gap-[7px]">
+          <img alt="Privisibility" className="size-5 rounded-[3px]" src={logoUrl} />
+          <span className="font-bold text-[15px] text-slate-900 tracking-tight">Privisibility</span>
+          <span className="mt-px font-medium text-[11px] text-slate-400">v{browser.runtime.getManifest().version}</span>
         </div>
-        <button
-          type="button"
-          className={`toggle ${enabled ? 'toggle--on' : 'toggle--off'}`}
+        <Button
+          className={cn(
+            'relative h-[22px] w-[38px] shrink-0 rounded-full border-0 p-0 transition-colors duration-200 focus-visible:ring-0',
+            enabled ? 'bg-indigo-500 hover:bg-indigo-500' : 'bg-slate-300 hover:bg-slate-300'
+          )}
           onClick={toggleEnabled}
           title={enabled ? 'Click to disable extension' : 'Click to enable extension'}
+          type="button"
         >
-          <span className="toggle-thumb" />
-        </button>
+          <span
+            className={cn(
+              'absolute top-0.5 left-0.5 h-[18px] w-[18px] rounded-full bg-white shadow-sm transition-transform duration-200',
+              enabled ? 'translate-x-4' : ''
+            )}
+          />
+        </Button>
       </header>
 
       {/* Status bar */}
-      <div className={`status-bar ${enabled ? 'status-bar--on' : 'status-bar--off'}`}>
-        <span className="status-dot" />
+      <div
+        className={cn(
+          'flex items-center gap-1.5 px-3.5 py-[5px] font-medium text-[11.5px]',
+          enabled ? 'bg-green-50 text-green-600' : 'bg-red-50 text-red-700'
+        )}
+      >
+        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-current" />
         <span>
           {enabled
             ? `${activeCount} rule${activeCount !== 1 ? 's' : ''} active`
@@ -417,59 +487,59 @@ export default function App() {
       </div>
 
       {/* Rules */}
-      <div className="rules-section">
-        <div className="section-head">
-          <span className="section-title">Masking Rules</span>
+      <div className="flex flex-1 flex-col">
+        <div className="flex items-center justify-between px-3.5 pt-2.5 pb-1.5">
+          <span className="font-bold text-[10.5px] text-slate-500 uppercase tracking-[0.09em]">Masking Rules</span>
           {!showAdd && !editingId && (
-            <button
-              type="button"
-              className="btn btn--ghost btn--xs"
+            <Button
+              className="h-[26px] rounded-[6px] border-0 bg-transparent px-[9px] font-[inherit] font-semibold text-[11.5px] text-indigo-500 transition-colors duration-150 hover:bg-indigo-50 hover:text-indigo-500 focus-visible:ring-0"
               onClick={() => setShowAdd(true)}
+              type="button"
             >
               <Icon icon={Plus} size={13} strokeWidth={2.5} /> Add Rule
-            </button>
+            </Button>
           )}
         </div>
 
-        <div className="rules-content">
+        <div className="flex max-h-[400px] flex-col gap-[7px] overflow-y-auto px-2.5 pb-2.5">
           {showAdd && (
-            <div className="add-rule-wrap">
-              <p className="add-rule-title">New Masking Rule</p>
+            <div className="rounded-[7px] border border-indigo-500 bg-white p-3">
+              <p className="mt-0 mb-2.5 font-semibold text-[12px] text-slate-900">New Masking Rule</p>
               <RuleForm
                 initial={emptyForm()}
-                onSave={handleAddRule}
                 onCancel={() => setShowAdd(false)}
+                onSave={handleAddRule}
                 submitLabel="Add Rule"
               />
             </div>
           )}
 
           {rules.length === 0 && !showAdd ? (
-            <div className="empty-state">
-              <p>No masking rules yet.</p>
-              <button
-                type="button"
-                className="btn btn--primary btn--sm"
+            <div className="px-5 py-7 text-center text-slate-400">
+              <p className="mt-0 mb-3 text-[13px]">No masking rules yet.</p>
+              <Button
+                className="h-[30px] rounded-[6px] border-0 bg-indigo-500 px-3 font-[inherit] font-semibold text-[12.5px] text-white transition-colors duration-150 hover:bg-indigo-600 hover:text-white focus-visible:ring-0"
                 onClick={() => setShowAdd(true)}
+                type="button"
               >
                 Add your first rule
-              </button>
+              </Button>
             </div>
           ) : (
-            <ul className="rules-list">
+            <ul className="m-0 contents list-none p-0">
               {rules.map((rule) => (
                 <RuleCard
-                  key={rule.id}
-                  rule={rule}
                   isEditing={editingId === rule.id}
-                  onToggle={() => handleToggleRule(rule.id)}
+                  key={rule.id}
+                  onCancelEdit={() => setEditingId(null)}
                   onDelete={() => handleDeleteRule(rule.id)}
                   onEdit={() => {
                     setEditingId(rule.id);
                     setShowAdd(false);
                   }}
                   onSave={(data) => handleEditRule(rule.id, data)}
-                  onCancelEdit={() => setEditingId(null)}
+                  onToggle={() => handleToggleRule(rule.id)}
+                  rule={rule}
                 />
               ))}
             </ul>
@@ -477,28 +547,43 @@ export default function App() {
         </div>
       </div>
 
-      <footer className="footer">
-        <div className="footer-io">
-          <button type="button" className="footer-btn" onClick={handleExport} title="Export rules as JSON">
+      <footer className="mt-auto flex items-center justify-between gap-2 border-slate-200 border-t bg-white px-2 py-[5px]">
+        <div className="flex shrink-0 items-center gap-px">
+          <Button
+            className="h-auto rounded-[5px] border-0 bg-transparent px-[7px] py-1 font-[inherit] font-medium text-[11px] text-slate-500 transition-colors duration-150 hover:bg-slate-100 hover:text-slate-900 focus-visible:ring-0"
+            onClick={handleExport}
+            title="Export rules as JSON"
+            type="button"
+          >
             <Icon icon={Download} size={12} strokeWidth={2.25} /> Export
-          </button>
-          <button type="button" className="footer-btn" onClick={() => importRef.current?.click()} title="Import rules from JSON">
+          </Button>
+          <Button
+            className="h-auto rounded-[5px] border-0 bg-transparent px-[7px] py-1 font-[inherit] font-medium text-[11px] text-slate-500 transition-colors duration-150 hover:bg-slate-100 hover:text-slate-900 focus-visible:ring-0"
+            onClick={() => importRef.current?.click()}
+            title="Import rules from JSON"
+            type="button"
+          >
             <Icon icon={Upload} size={12} strokeWidth={2.25} /> Import
-          </button>
+          </Button>
           <input
-            ref={importRef}
-            type="file"
             accept=".json,application/json"
-            style={{ display: 'none' }}
             onChange={handleImport}
+            ref={importRef}
+            style={{ display: 'none' }}
+            type="file"
           />
         </div>
         {ioStatus ? (
-          <span className={`footer-status ${ioStatus.ok ? 'footer-status--ok' : 'footer-status--err'}`}>
+          <span
+            className={cn(
+              'min-w-0 text-right font-medium text-[11px]',
+              ioStatus.ok ? 'text-green-600' : 'text-red-500'
+            )}
+          >
             {ioStatus.msg}
           </span>
         ) : (
-          <span className="footer-note">Changes apply to newly loaded pages</span>
+          <span className="min-w-0 text-right text-[10.5px] text-slate-400">Changes apply to newly loaded pages</span>
         )}
       </footer>
     </div>

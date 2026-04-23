@@ -7,35 +7,39 @@ export default defineContentScript({
   runAt: 'document_idle',
 
   async main(ctx) {
-    const [initialRules, initialEnabled] = await Promise.all([
-      rulesStorage.getValue(),
-      enabledStorage.getValue(),
-    ]);
+    const [initialRules, initialEnabled] = await Promise.all([rulesStorage.getValue(), enabledStorage.getValue()]);
 
     let currentRules: MaskingRule[] = initialRules;
     let isEnabled = initialEnabled;
 
     function applyMasking() {
-      if (!isEnabled || !document.body) return;
+      if (!isEnabled || !document.body) {
+        return;
+      }
+
       maskNode(document.body, currentRules);
     }
 
-    // Initial DOM pass — before observer is set up so our own changes
+    // initial DOM pass — before observer is set up so our own changes
     // don't trigger the callback unnecessarily.
     applyMasking();
 
-    // Watch for dynamic content added after initial load.
+    // watch for dynamic content added after initial load.
     const observer = new MutationObserver((mutations) => {
-      if (!isEnabled) return;
+      if (!isEnabled) {
+        return;
+      }
+
       for (const mutation of mutations) {
         if (mutation.type === 'childList') {
-          mutation.addedNodes.forEach((node) => {
+          for (const node of mutation.addedNodes) {
             maskNode(node, currentRules);
-          });
+          }
         } else if (mutation.type === 'characterData') {
           const node = mutation.target;
           const text = node.textContent ?? '';
           const masked = maskText(text, currentRules);
+
           if (masked !== text) {
             node.textContent = masked;
           }
@@ -47,11 +51,11 @@ export default defineContentScript({
       observer.observe(document.body, {
         childList: true,
         subtree: true,
-        characterData: true,
+        characterData: true
       });
     }
 
-    // Re-mask and re-observe when the user updates settings.
+    // re-mask and re-observe when the user updates settings.
     const unwatchRules = rulesStorage.watch((newRules: MaskingRule[]) => {
       currentRules = newRules;
       applyMasking();
@@ -59,12 +63,13 @@ export default defineContentScript({
 
     const unwatchEnabled = enabledStorage.watch((newEnabled: boolean) => {
       isEnabled = newEnabled;
+
       if (newEnabled && document.body) {
         applyMasking();
         observer.observe(document.body, {
           childList: true,
           subtree: true,
-          characterData: true,
+          characterData: true
         });
       } else {
         observer.disconnect();
@@ -76,5 +81,5 @@ export default defineContentScript({
       unwatchRules();
       unwatchEnabled();
     });
-  },
+  }
 });

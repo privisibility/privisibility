@@ -1,14 +1,6 @@
 import type { MaskingRule } from './types';
 
-const SKIP_TAGS = new Set([
-  'SCRIPT',
-  'STYLE',
-  'NOSCRIPT',
-  'INPUT',
-  'TEXTAREA',
-  'SELECT',
-  'OPTION'
-]);
+const SKIP_TAGS = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'INPUT', 'TEXTAREA', 'SELECT', 'OPTION']);
 
 function shouldSkipElement(el: Element): boolean {
   if (SKIP_TAGS.has(el.tagName)) {
@@ -35,7 +27,7 @@ export function maskText(text: string, rules: MaskingRule[]): string {
         result = result.split(rule.pattern).join(rule.replacement);
       }
     } catch {
-      // Skip rules with invalid patterns
+      // skip rules with invalid patterns
     }
   }
 

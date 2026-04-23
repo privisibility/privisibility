@@ -1,4 +1,6 @@
-*, *::before, *::after {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
@@ -14,8 +16,6 @@ body {
   padding: 0;
   width: 380px;
   min-height: 200px;
-  background: #f8fafc;
-  color: #0f172a;
 }
 
 #root {

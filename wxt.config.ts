@@ -17,6 +17,16 @@ export default defineConfig({
     description: 'Protect your privacy by masking PII on any web page.',
     homepage_url: 'https://privisibility.com',
     permissions: ['storage'],
+    commands: {
+      'toggle-masking': {
+        description: 'Turn masking on or off',
+        // Option+P on Mac. not Ctrl+Shift+P: it's taken by Firefox (private window)
+        // and by Chrome on Windows and Linux (system print dialog).
+        suggested_key: {
+          default: 'Alt+P'
+        }
+      }
+    },
     browser_specific_settings: {
       gecko: {
         data_collection_permissions: {

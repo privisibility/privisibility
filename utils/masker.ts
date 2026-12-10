@@ -2,6 +2,10 @@ import type { MaskingRule } from './types';
 
 const SKIP_TAGS = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'INPUT', 'TEXTAREA', 'SELECT', 'OPTION']);
 
+// original text of masked nodes, so masking can be undone without a reload.
+// kept in memory only, and released together with the nodes.
+const maskedTexts = new WeakMap<Node, { original: string; masked: string }>();
+
 function shouldSkipElement(el: Element): boolean {
   if (SKIP_TAGS.has(el.tagName)) {
     return true;
@@ -34,22 +38,45 @@ export function maskText(text: string, rules: MaskingRule[]): string {
   return result;
 }
 
+export function maskTextNode(node: Node, rules: MaskingRule[]): void {
+  const text = node.textContent ?? '';
+  const masked = maskText(text, rules);
+
+  if (masked === text) {
+    return;
+  }
+
+  // when masking on top of our own output, keep the first original.
+  const previous = maskedTexts.get(node);
+  const original = previous?.masked === text ? previous.original : text;
+
+  maskedTexts.set(node, { original, masked });
+  node.textContent = masked;
+}
+
+export function unmaskNode(root: Node): void {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const entry = maskedTexts.get(node);
+
+    // if the page has changed the text since we masked it, leave it alone.
+    if (entry && node.textContent === entry.masked) {
+      node.textContent = entry.original;
+    }
+
+    maskedTexts.delete(node);
+  }
+}
+
 export function maskNode(node: Node, rules: MaskingRule[]): void {
   if (!rules.some((r) => r.enabled)) {
     return;
   }
 
   if (node.nodeType === Node.TEXT_NODE) {
-    const text = node.textContent ?? '';
-
-    if (!text.trim()) {
-      return;
-    }
-
-    const masked = maskText(text, rules);
-
-    if (masked !== text) {
-      node.textContent = masked;
+    if (node.textContent?.trim()) {
+      maskTextNode(node, rules);
     }
 
     return;

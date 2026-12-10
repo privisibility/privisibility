@@ -1,3 +1,4 @@
+import { cn } from 'cn';
 import { Download, type IconNode, Pencil, Plus, Trash2, Upload } from 'lucide';
 import { createElement, useEffect, useRef, useState } from 'react';
 
@@ -5,7 +6,6 @@ import logoUrl from '@/assets/logo.svg?url';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { cn } from '@/lib/utils';
 
 import { enabledStorage, rulesStorage } from '../../utils/storage';
 import type { MaskingRule } from '../../utils/types';
@@ -93,7 +93,7 @@ function TypeToggle({ value, onChange }: { value: 'regex' | 'literal'; onChange:
     <div className="inline-flex overflow-hidden rounded-[5px] border border-slate-200">
       <Button
         className={cn(
-          'h-7 rounded-none border-0 border-slate-200 border-r px-3.5 py-1 font-[inherit] font-semibold text-[11.5px] transition-colors duration-150 focus-visible:ring-0',
+          'h-7 rounded-none border-0 border-r border-slate-200 px-3.5 py-1 font-[inherit] text-[11.5px] font-semibold transition-colors duration-150 focus-visible:ring-0',
           value === 'regex'
             ? 'bg-indigo-500 text-white hover:bg-indigo-500 hover:text-white'
             : 'bg-white text-slate-500 hover:bg-slate-50 hover:text-slate-500'
@@ -105,7 +105,7 @@ function TypeToggle({ value, onChange }: { value: 'regex' | 'literal'; onChange:
       </Button>
       <Button
         className={cn(
-          'h-7 rounded-none border-0 px-3.5 py-1 font-[inherit] font-semibold text-[11.5px] transition-colors duration-150 focus-visible:ring-0',
+          'h-7 rounded-none border-0 px-3.5 py-1 font-[inherit] text-[11.5px] font-semibold transition-colors duration-150 focus-visible:ring-0',
           value === 'literal'
             ? 'bg-indigo-500 text-white hover:bg-indigo-500 hover:text-white'
             : 'bg-white text-slate-500 hover:bg-slate-50 hover:text-slate-500'
@@ -149,11 +149,11 @@ function RuleForm({
   return (
     <div>
       <div className="mb-[9px] flex flex-col gap-1">
-        <Label className="font-bold text-[10.5px] text-slate-500 uppercase tracking-[0.07em]" htmlFor="rule">
-          Label <span className="font-normal text-[10px] normal-case tracking-normal">(optional)</span>
+        <Label className="text-[10.5px] font-bold tracking-[0.07em] text-slate-500 uppercase" htmlFor="rule">
+          Label <span className="text-[10px] font-normal tracking-normal normal-case">(optional)</span>
         </Label>
         <Input
-          className="h-auto rounded-[5px] border-slate-200 bg-white px-2 py-1.5 font-[inherit] text-[12.5px] text-slate-900 outline-none transition-colors duration-150 focus:border-indigo-500 focus-visible:border-indigo-500 focus-visible:ring-0"
+          className="h-auto rounded-[5px] border-slate-200 bg-white px-2 py-1.5 font-[inherit] text-[12.5px] text-slate-900 transition-colors duration-150 outline-none focus:border-indigo-500 focus-visible:border-indigo-500 focus-visible:ring-0"
           id="rule"
           onChange={(e) => patch({ label: e.target.value })}
           placeholder="e.g. Work Email"
@@ -162,18 +162,18 @@ function RuleForm({
       </div>
 
       <div className="mb-[9px] flex flex-col gap-1">
-        <Label className="font-bold text-[10.5px] text-slate-500 uppercase tracking-[0.07em]" htmlFor="pattern-type">
+        <Label className="text-[10.5px] font-bold tracking-[0.07em] text-slate-500 uppercase" htmlFor="pattern-type">
           Pattern type
         </Label>
         <TypeToggle onChange={(type) => patch({ type })} value={form.type} />
       </div>
 
       <div className="mb-[9px] flex flex-col gap-1">
-        <Label className="font-bold text-[10.5px] text-slate-500 uppercase tracking-[0.07em]" htmlFor="pattern">
+        <Label className="text-[10.5px] font-bold tracking-[0.07em] text-slate-500 uppercase" htmlFor="pattern">
           Pattern
         </Label>
         <Input
-          className="h-auto rounded-[5px] border-slate-200 bg-white px-2 py-1.5 font-mono text-[11.5px] text-slate-900 outline-none transition-colors duration-150 focus:border-indigo-500 focus-visible:border-indigo-500 focus-visible:ring-0"
+          className="h-auto rounded-[5px] border-slate-200 bg-white px-2 py-1.5 font-mono text-[11.5px] text-slate-900 transition-colors duration-150 outline-none focus:border-indigo-500 focus-visible:border-indigo-500 focus-visible:ring-0"
           id="pattern"
           onChange={(e) => patch({ pattern: e.target.value })}
           placeholder={form.type === 'regex' ? '[a-z]+@[a-z]+\\.com' : 'john@example.com'}
@@ -182,11 +182,11 @@ function RuleForm({
       </div>
 
       <div className="mb-[9px] flex flex-col gap-1">
-        <Label className="font-bold text-[10.5px] text-slate-500 uppercase tracking-[0.07em]" htmlFor="replacement">
+        <Label className="text-[10.5px] font-bold tracking-[0.07em] text-slate-500 uppercase" htmlFor="replacement">
           Replace with
         </Label>
         <Input
-          className="h-auto rounded-[5px] border-slate-200 bg-white px-2 py-1.5 font-[inherit] text-[12.5px] text-slate-900 outline-none transition-colors duration-150 focus:border-indigo-500 focus-visible:border-indigo-500 focus-visible:ring-0"
+          className="h-auto rounded-[5px] border-slate-200 bg-white px-2 py-1.5 font-[inherit] text-[12.5px] text-slate-900 transition-colors duration-150 outline-none focus:border-indigo-500 focus-visible:border-indigo-500 focus-visible:ring-0"
           id="replacement"
           onChange={(e) => patch({ replacement: e.target.value })}
           placeholder="[EMAIL ADDRESS]"
@@ -195,21 +195,21 @@ function RuleForm({
       </div>
 
       {error && (
-        <p className="mt-0 mb-2 rounded-lg border-red-500 border-l-[3px] bg-red-50 px-2 py-[5px] text-[11.5px] text-red-500">
+        <p className="mt-0 mb-2 rounded-lg border-l-[3px] border-red-500 bg-red-50 px-2 py-[5px] text-[11.5px] text-red-500">
           {error}
         </p>
       )}
 
       <div className="mt-1 flex justify-end gap-[7px]">
         <Button
-          className="h-[30px] rounded-[6px] border-0 bg-slate-100 px-3 font-[inherit] font-semibold text-[12.5px] text-slate-600 transition-colors duration-150 hover:bg-slate-200 hover:text-slate-600 focus-visible:ring-0"
+          className="h-[30px] rounded-[6px] border-0 bg-slate-100 px-3 font-[inherit] text-[12.5px] font-semibold text-slate-600 transition-colors duration-150 hover:bg-slate-200 hover:text-slate-600 focus-visible:ring-0"
           onClick={onCancel}
           type="reset"
         >
           Cancel
         </Button>
         <Button
-          className="h-[30px] rounded-[6px] border-0 bg-indigo-500 px-3 font-[inherit] font-semibold text-[12.5px] text-white transition-colors duration-150 hover:bg-indigo-600 hover:text-white focus-visible:ring-0"
+          className="h-[30px] rounded-[6px] border-0 bg-indigo-500 px-3 font-[inherit] text-[12.5px] font-semibold text-white transition-colors duration-150 hover:bg-indigo-600 hover:text-white focus-visible:ring-0"
           onClick={handleSave}
           type="submit"
         >
@@ -240,7 +240,7 @@ function RuleCard({
   if (isEditing) {
     return (
       <li className="rounded-[7px] border border-indigo-500 bg-white p-3">
-        <p className="mt-0 mb-2.5 font-semibold text-[12px] text-slate-900">Edit Rule</p>
+        <p className="mt-0 mb-2.5 text-[12px] font-semibold text-slate-900">Edit Rule</p>
         <RuleForm
           initial={{
             label: rule.label,
@@ -281,12 +281,12 @@ function RuleCard({
           />
         </Button>
         <div className="flex min-w-0 flex-1 items-center gap-[5px]">
-          <span className="overflow-hidden text-ellipsis whitespace-nowrap font-semibold text-[12.5px] text-slate-900">
+          <span className="overflow-hidden text-[12.5px] font-semibold text-ellipsis whitespace-nowrap text-slate-900">
             {rule.label}
           </span>
           <span
             className={cn(
-              'shrink-0 rounded-lg px-[5px] py-px font-bold text-[9.5px] uppercase tracking-[0.05em]',
+              'shrink-0 rounded-lg px-[5px] py-px text-[9.5px] font-bold tracking-[0.05em] uppercase',
               rule.type === 'regex' ? 'bg-violet-100 text-violet-800' : 'bg-slate-100 text-slate-600'
             )}
           >
@@ -313,15 +313,15 @@ function RuleCard({
         </div>
       </div>
 
-      <div className="mt-1.5 flex items-center gap-[5px] border-slate-100 border-t pt-1.5">
+      <div className="mt-1.5 flex items-center gap-[5px] border-t border-slate-100 pt-1.5">
         <code
-          className="min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap rounded-[3px] bg-slate-50 px-[5px] py-0.5 font-mono text-[10.5px] text-slate-700"
+          className="min-w-0 flex-1 overflow-hidden rounded-[3px] bg-slate-50 px-[5px] py-0.5 font-mono text-[10.5px] text-ellipsis whitespace-nowrap text-slate-700"
           title={rule.pattern}
         >
           {rule.pattern}
         </code>
         <span className="shrink-0 text-[11px] text-slate-400">→</span>
-        <code className="min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap rounded-[3px] bg-slate-50 px-[5px] py-0.5 font-mono text-[10.5px] text-slate-700">
+        <code className="min-w-0 flex-1 overflow-hidden rounded-[3px] bg-slate-50 px-[5px] py-0.5 font-mono text-[10.5px] text-ellipsis whitespace-nowrap text-slate-700">
           {rule.replacement}
         </code>
       </div>
@@ -447,11 +447,11 @@ export function App() {
   return (
     <div className="flex min-h-[200px] flex-col bg-slate-50">
       {/* Header */}
-      <header className="flex items-center justify-between border-slate-200 border-b bg-white px-3.5 py-[11px]">
+      <header className="flex items-center justify-between border-b border-slate-200 bg-white px-3.5 py-[11px]">
         <div className="flex items-center gap-[7px]">
           <img alt="Privisibility" className="size-5 rounded-[3px]" src={logoUrl} />
-          <span className="font-bold text-[15px] text-slate-900 tracking-tight">Privisibility</span>
-          <span className="mt-px font-medium text-[11px] text-slate-400">v{browser.runtime.getManifest().version}</span>
+          <span className="text-[15px] font-bold tracking-tight text-slate-900">Privisibility</span>
+          <span className="mt-px text-[11px] font-medium text-slate-400">v{browser.runtime.getManifest().version}</span>
         </div>
         <Button
           className={cn(
@@ -474,7 +474,7 @@ export function App() {
       {/* Status bar */}
       <div
         className={cn(
-          'flex items-center gap-1.5 px-3.5 py-[5px] font-medium text-[11.5px]',
+          'flex items-center gap-1.5 px-3.5 py-[5px] text-[11.5px] font-medium',
           enabled ? 'bg-green-50 text-green-600' : 'bg-red-50 text-red-700'
         )}
       >
@@ -489,10 +489,10 @@ export function App() {
       {/* Rules */}
       <div className="flex flex-1 flex-col">
         <div className="flex items-center justify-between px-3.5 pt-2.5 pb-1.5">
-          <span className="font-bold text-[10.5px] text-slate-500 uppercase tracking-[0.09em]">Masking Rules</span>
+          <span className="text-[10.5px] font-bold tracking-[0.09em] text-slate-500 uppercase">Masking Rules</span>
           {!showAdd && !editingId && (
             <Button
-              className="h-[26px] rounded-[6px] border-0 bg-transparent px-[9px] font-[inherit] font-semibold text-[11.5px] text-indigo-500 transition-colors duration-150 hover:bg-indigo-50 hover:text-indigo-500 focus-visible:ring-0"
+              className="h-[26px] rounded-[6px] border-0 bg-transparent px-[9px] font-[inherit] text-[11.5px] font-semibold text-indigo-500 transition-colors duration-150 hover:bg-indigo-50 hover:text-indigo-500 focus-visible:ring-0"
               onClick={() => setShowAdd(true)}
               type="button"
             >
@@ -504,7 +504,7 @@ export function App() {
         <div className="flex max-h-[400px] flex-col gap-[7px] overflow-y-auto px-2.5 pb-2.5">
           {showAdd && (
             <div className="rounded-[7px] border border-indigo-500 bg-white p-3">
-              <p className="mt-0 mb-2.5 font-semibold text-[12px] text-slate-900">New Masking Rule</p>
+              <p className="mt-0 mb-2.5 text-[12px] font-semibold text-slate-900">New Masking Rule</p>
               <RuleForm
                 initial={emptyForm()}
                 onCancel={() => setShowAdd(false)}
@@ -518,7 +518,7 @@ export function App() {
             <div className="px-5 py-7 text-center text-slate-400">
               <p className="mt-0 mb-3 text-[13px]">No masking rules yet.</p>
               <Button
-                className="h-[30px] rounded-[6px] border-0 bg-indigo-500 px-3 font-[inherit] font-semibold text-[12.5px] text-white transition-colors duration-150 hover:bg-indigo-600 hover:text-white focus-visible:ring-0"
+                className="h-[30px] rounded-[6px] border-0 bg-indigo-500 px-3 font-[inherit] text-[12.5px] font-semibold text-white transition-colors duration-150 hover:bg-indigo-600 hover:text-white focus-visible:ring-0"
                 onClick={() => setShowAdd(true)}
                 type="button"
               >
@@ -547,10 +547,10 @@ export function App() {
         </div>
       </div>
 
-      <footer className="mt-auto flex items-center justify-between gap-2 border-slate-200 border-t bg-white px-2 py-[5px]">
+      <footer className="mt-auto flex items-center justify-between gap-2 border-t border-slate-200 bg-white px-2 py-[5px]">
         <div className="flex shrink-0 items-center gap-px">
           <Button
-            className="h-auto rounded-[5px] border-0 bg-transparent px-[7px] py-1 font-[inherit] font-medium text-[11px] text-slate-500 transition-colors duration-150 hover:bg-slate-100 hover:text-slate-900 focus-visible:ring-0"
+            className="h-auto rounded-[5px] border-0 bg-transparent px-[7px] py-1 font-[inherit] text-[11px] font-medium text-slate-500 transition-colors duration-150 hover:bg-slate-100 hover:text-slate-900 focus-visible:ring-0"
             onClick={handleExport}
             title="Export rules as JSON"
             type="button"
@@ -558,7 +558,7 @@ export function App() {
             <Icon icon={Download} size={12} strokeWidth={2.25} /> Export
           </Button>
           <Button
-            className="h-auto rounded-[5px] border-0 bg-transparent px-[7px] py-1 font-[inherit] font-medium text-[11px] text-slate-500 transition-colors duration-150 hover:bg-slate-100 hover:text-slate-900 focus-visible:ring-0"
+            className="h-auto rounded-[5px] border-0 bg-transparent px-[7px] py-1 font-[inherit] text-[11px] font-medium text-slate-500 transition-colors duration-150 hover:bg-slate-100 hover:text-slate-900 focus-visible:ring-0"
             onClick={() => importRef.current?.click()}
             title="Import rules from JSON"
             type="button"
@@ -576,7 +576,7 @@ export function App() {
         {ioStatus ? (
           <span
             className={cn(
-              'min-w-0 text-right font-medium text-[11px]',
+              'min-w-0 text-right text-[11px] font-medium',
               ioStatus.ok ? 'text-green-600' : 'text-red-500'
             )}
           >

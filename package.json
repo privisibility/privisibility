@@ -2,7 +2,7 @@
   "name": "privisibility",
   "description": "Protect your privacy by masking PII on any web page.",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
   "license": "MIT",
   "homepage": "https://privisibility.com",
